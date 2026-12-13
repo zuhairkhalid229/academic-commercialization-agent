@@ -1,0 +1,41 @@
+name: check
+on: push
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, fix/992-patent-number-title]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: zuhairkhalid229/academic-commercialization-agent
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Use the fix branch's tests on base
+        if: matrix.ref == 'main'
+        run: |
+          git fetch origin fix/992-patent-number-title
+          git checkout FETCH_HEAD -- tests/test_source_pipeline.py
+          git status --short
+      - run: git log -1 --format='%H %s'
+      - run: uv sync --python 3.12
+      - name: New tests
+        continue-on-error: ${{ matrix.ref == 'main' }}
+        run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py -k GooglePatentsTitleNumber -v
+      - name: test_source_pipeline.py
+        continue-on-error: ${{ matrix.ref == 'main' }}
+        run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py
+      - name: ruff
+        if: matrix.ref != 'main'
+        run: uv run --with ruff ruff check .
+      - name: pylint
+        if: matrix.ref != 'main'
+        run: uv run --with pylint pylint src/ ui/ api/ --disable=all --enable=bad-except-order,unreachable,used-before-assignment,undefined-variable --score=n
+      - name: Full suite
+        if: matrix.ref != 'main'
+        run: uv run --python 3.12 pytest tests/ -q -m "not experiment" -n auto -p no:cacheprovider
