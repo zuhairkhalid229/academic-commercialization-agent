@@ -5,7 +5,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [main, fix/992-patent-number-title]
+        ref: [main, fix/996-doi-summary-source]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,14 +19,14 @@ jobs:
       - name: Use the fix branch's tests on base
         if: matrix.ref == 'main'
         run: |
-          git fetch origin fix/992-patent-number-title
+          git fetch origin fix/996-doi-summary-source
           git checkout FETCH_HEAD -- tests/test_source_pipeline.py
           git status --short
       - run: git log -1 --format='%H %s'
       - run: uv sync --python 3.12
       - name: New tests
         continue-on-error: ${{ matrix.ref == 'main' }}
-        run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py -k GooglePatentsTitleNumber -v
+        run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py -k "crossref_abstract_is_preferred or search_snippet_summary_records" -v
       - name: test_source_pipeline.py
         continue-on-error: true
         run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py
