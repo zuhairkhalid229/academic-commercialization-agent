@@ -28,14 +28,14 @@ jobs:
         continue-on-error: ${{ matrix.ref == 'main' }}
         run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py -k GooglePatentsTitleNumber -v
       - name: test_source_pipeline.py
-        continue-on-error: ${{ matrix.ref == 'main' }}
+        continue-on-error: true
         run: uv run --python 3.12 pytest -q tests/test_source_pipeline.py
       - name: ruff
-        if: matrix.ref != 'main'
+        if: always() && matrix.ref != 'main'
         run: uv run --with ruff ruff check .
       - name: pylint
-        if: matrix.ref != 'main'
+        if: always() && matrix.ref != 'main'
         run: uv run --with pylint pylint src/ ui/ api/ --disable=all --enable=bad-except-order,unreachable,used-before-assignment,undefined-variable --score=n
       - name: Full suite
-        if: matrix.ref != 'main'
+        if: always() && matrix.ref != 'main'
         run: uv run --python 3.12 pytest tests/ -q -m "not experiment" -n auto -p no:cacheprovider
